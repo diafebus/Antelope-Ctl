@@ -990,6 +990,7 @@
         },
         {
           "target": "mixer_window_strip",
+          "routing_destinations_by_mix": [10, 11, 12, 13],
           "selector": {"param": "mixer_window_selection", "target": 1, "state_offset": 122, "values": [0, 1, 2, 3]},
           "strip_index_range": [1, 32],
           "payload_offset_base": 157,

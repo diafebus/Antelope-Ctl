@@ -328,6 +328,11 @@ function applyMixerMeters(meters) {
   const mapping = PROFILE?.frame?.state_report?.meter_mappings
     ?.find(entry => entry.target === 'mixer_window_strip');
   const approximateDb = mapping?.display_curve === 'approximate_db';
+  // The selector echo identifies the bank. Matrix rows start at zero,
+  // while the first Orion input strip is channel 1 (channel 0 is master).
+  const dest = mapping?.routing_destinations_by_mix?.[meters?.mix];
+  const routes = dest != null && typeof ROUTING !== 'undefined'
+    ? ROUTING?.current?.[String(dest)] : null;
   const rawRange = Array.isArray(meters?.raw_range) && meters.raw_range.length === 2
     ? meters.raw_range.map(Number) : [0, 96];
   const rawLo = rawRange[0], rawHi = rawRange[1];
@@ -353,7 +358,9 @@ function applyMixerMeters(meters) {
     const valid = raw != null && Number.isFinite(raw)
       && Number.isFinite(rawLo) && Number.isFinite(rawHi)
       && raw >= Math.min(rawLo, rawHi) && raw <= Math.max(rawLo, rawHi);
-    const silent = sample?.silence === true || raw === silenceRaw
+    const route = routes?.[ch - mapping?.strip_index_range?.[0]];
+    const disconnected = route && routeKey(route) === 'mute:';
+    const silent = disconnected || sample?.silence === true || raw === silenceRaw
       || (noiseFloorRaw != null && raw >= noiseFloorRaw);
     const span = rawHi - rawLo;
     let pct = 0;
@@ -361,10 +368,11 @@ function applyMixerMeters(meters) {
       pct = approximateDb ? dbToPct(rawLo - raw) : (rawHi - raw) / span * 100;
     }
     meter.classList.toggle('unavailable', !valid);
-    meter.classList.toggle('peak', valid && raw === rawLo);
+    meter.classList.toggle('peak', valid && !silent && raw === rawLo);
     meter.style.height = pct.toFixed(1) + '%';
     const scale = approximateDb ? 'approximate scale (uncalibrated)' : 'uncalibrated';
     meter.parentElement.title = !valid ? 'Meter unavailable'
+      : disconnected ? `Matrix input muted · Raw ${raw}`
       : `Raw ${raw} · ${silent ? 'silence/noise floor' : scale}`;
   });
 }
