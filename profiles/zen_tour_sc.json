@@ -1,0 +1,991 @@
+{
+  "_comment": "Antelope Zen Tour Synergy Core. Community-contributed profile built from USB captures of hardware owned by the contributor plus public vendor documentation (user manual). Controls marked linux_verified were exercised from Linux with a read -> write -> verify -> restore round trip using a standalone test tool. The antelope-ctl CLI/WebUI code paths have NOT been run against this device: every feature is disabled until a maintainer decides on a scope change.",
+  "device": {
+    "name": "Antelope Zen Tour Synergy Core",
+    "vid": "0x23e5",
+    "pid": "0xa181",
+    "bcdDevice": "03.04",
+    "status": "confirmed",
+    "notes": "Desktop interface. 8 analog inputs: CH1-4 = Guitar 1-4 (Line/Hi-Z), CH5-8 = Preamp 1-4 (Mic/Line, 48V). Outputs: Monitor, HP1, HP2, Line Out 1-8, Reamp, ADAT, S/PDIF. Talkback mic, AuraVerb (Gazelle Reverb), 4 virtual mixers, Synergy Core AFX. USB 2.0 Type-B port: UAC2 audio (24 in / 24 out, 24-bit, 32-192 kHz, asynchronous with implicit feedback) + vendor HID control on interface 3. The USB-C port is Thunderbolt 3 (not usable from Linux); the front-panel MENU 'Comms. Interface' setting selects USB vs Thunderbolt.",
+    "evidence": "Linux enumeration (idVendor 0x23e5, idProduct 0xa181, bcdDevice 3.04) and macOS capture link headers."
+  },
+  "profile_schema": {
+    "id": "antelope-device-profile",
+    "version": 1
+  },
+  "labels": {
+    "sections": {
+      "inputs": "Inputs",
+      "outputs": "Outputs",
+      "routing": "Routing",
+      "mixer": "Mixer",
+      "settings": "Settings",
+      "diagnostics": "Diagnostics"
+    },
+    "spaces": {
+      "input": {
+        "label": "Inputs",
+        "item_format": "{name}"
+      },
+      "bus": {
+        "label": "Output",
+        "item_format": "{label}"
+      }
+    },
+    "params": {
+      "gain": "Gain",
+      "input_mode": "Input Mode",
+      "phantom": "48V Phantom",
+      "phase_invert": "Phase Invert",
+      "channel_link": "Input Link",
+      "bus_level": "Output Level",
+      "bus_mute": "Mute",
+      "bus_dim": "Dim",
+      "bus_mono": "Mono",
+      "mix_fader": "Fader",
+      "mix_pan": "Pan",
+      "mix_mute": "Mute",
+      "mix_solo": "Solo",
+      "mix_send": "Reverb Send",
+      "mix_channel_link": "Mixer Link",
+      "mixer_view": "Mixer View",
+      "talkback_destination": "Talkback Destination",
+      "talkback_active": "Talkback",
+      "talkback_level": "Talkback Level",
+      "sample_rate": "Sample Rate",
+      "clock_source": "Clock Source"
+    }
+  },
+  "features": {
+    "inputs": {
+      "kind": "channel_strips",
+      "label": "Inputs",
+      "enabled": false,
+      "space": "input",
+      "controls": [
+        "gain",
+        "input_mode",
+        "phantom",
+        "phase_invert"
+      ],
+      "note": "Wire format linux_verified; antelope-ctl code path untested on this device."
+    },
+    "buses": {
+      "kind": "output_buses",
+      "label": "Output Buses",
+      "enabled": false,
+      "controls": [
+        "bus_level",
+        "bus_mute",
+        "bus_dim",
+        "bus_mono"
+      ],
+      "note": "Level/mute linux_verified; dim/mono writes captured but no readback location found."
+    },
+    "routing": {
+      "kind": "routing_matrix",
+      "label": "Routing",
+      "enabled": false,
+      "destination_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "controls": [
+        "routing"
+      ],
+      "note": "Write linux_verified on HP2 (dest 2) with readback; other destinations share the same frame but were not individually written."
+    },
+    "mixer": {
+      "kind": "virtual_mixer",
+      "label": "Virtual Mixer",
+      "enabled": false,
+      "mix_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "controls": [
+        "mix_fader",
+        "mix_pan",
+        "mix_mute",
+        "mix_solo",
+        "mix_send"
+      ],
+      "note": "Opcode 0x17 with a send byte; differs from Zen Go. Mute and send linux_verified."
+    },
+    "settings": {
+      "kind": "device_settings",
+      "label": "Settings",
+      "enabled": false,
+      "controls": [
+        "sample_rate",
+        "clock_source"
+      ]
+    }
+  },
+  "transport": {
+    "type": "hid",
+    "interface": 3,
+    "report_size": 320,
+    "out_endpoint": "0x01",
+    "in_endpoint": "0x82",
+    "uses_numbered_reports": false,
+    "status": "confirmed",
+    "notes": "No handshake required; the vendor Control Panel does not need to be running. Linux hidraw writes are 321 bytes (leading 0x00, no report ID). The device streams 0x73 state and 0x83 meter reports continuously.",
+    "evidence": "USB descriptors; Linux hidraw read/write tests."
+  },
+  "frame": {
+    "_comment": "Offsets are byte positions within the 320-byte report.",
+    "command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x13",
+      "opcode_name": "SET_PARAM",
+      "param_id_offset": 16,
+      "channel_offset": 17,
+      "value_offset": 18,
+      "status": "confirmed",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 03-08; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "global_command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x12",
+      "opcode_name": "SET_GLOBAL",
+      "param_id_offset": 16,
+      "value_offset": 17,
+      "status": "confirmed",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 05, 08 (sample rate, clock, talkback); Linux write -> 0x73/readback verify -> restore round trip PASS (clock source and sample rate)"
+    },
+    "link_command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x14",
+      "opcode_name": "SET_LINK",
+      "param_id_offset": 16,
+      "param_id": "0xa2",
+      "space_offset": 17,
+      "pair_index_offset": 18,
+      "enabled_offset": 19,
+      "space_values": {
+        "0": "input pair",
+        "3": "mixer strip pair"
+      },
+      "status": "capture-confirmed (pair 0 only)",
+      "notes": "No 0x73 change on link; state is readback category 0x0b index 3.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 08, 09"
+    },
+    "mix_command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x17",
+      "opcode_name": "SET_MIX_STRIP",
+      "param_id_offset": 16,
+      "param_id": "0xd4",
+      "subcmd_offset": 17,
+      "subcmd": "0x05",
+      "mix_offset": 18,
+      "channel_offset": 19,
+      "channel_base": 1,
+      "master_channel": 0,
+      "fader_offset": 20,
+      "pan_flags_offset": 21,
+      "send_offset": 22,
+      "pan_center": 32,
+      "pan_mask": "0x3f",
+      "mute_bit": "0x40",
+      "solo_bit": "0x80",
+      "fader_encoding": "dB attenuation, 0 = 0 dB",
+      "send_encoding": "dB attenuation; 0x60 = -inf (the Control Panel stops at 0x5f, also shown as -inf)",
+      "write_model": "Each write carries the full strip state [fader, pan|flags, send]; read-modify-write from readback category 0x04.",
+      "status": "confirmed",
+      "linux_verified": true,
+      "notes": "Differs from Zen Go (opcode 0x16 / subcmd 0x04, no send byte). Pan = 32 + UI pan (-30..+30).",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 09 (mixer); Linux write -> 0x73/readback verify -> restore round trip PASS (strip mute, send)"
+    },
+    "reverb_command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x1d",
+      "opcode_name": "SET_REVERB",
+      "param_id_offset": 16,
+      "param_id": "0xda",
+      "subcmd_offset": 17,
+      "subcmd": "0x0b",
+      "mix_offset": 18,
+      "fields": {
+        "19": "room_size",
+        "20": "color",
+        "21": "predelay",
+        "22": "unknown (observed 0x64)",
+        "23": "early_reflections",
+        "24": "late_reflections",
+        "25": "richness",
+        "26": "reverb_time",
+        "27": "reverb_level",
+        "28": "enabled"
+      },
+      "write_model": "whole parameter set per write",
+      "status": "capture-confirmed (mixer 1 only); not written from Linux",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 09"
+    },
+    "routing_command": {
+      "magic_offset": 0,
+      "magic": "0x70",
+      "opcode_offset": 4,
+      "opcode": "0x53",
+      "opcode_name": "SET_ROUTE",
+      "param_id_offset": 16,
+      "param_id": "0xd3",
+      "subcmd_offset": 17,
+      "subcmd": "0x41",
+      "destination_offset": 18,
+      "channel_list_offset": 19,
+      "channel_stride": 2,
+      "write_model": "Full (source_bank, source_index) list for one destination per write; read-modify-write from readback category 0x03.",
+      "status": "confirmed",
+      "linux_verified": true,
+      "notes": "Same frame shape as Zen Go/Orion, but the Zen Tour's source bank numbering differs (computer playback = 0x02, none = 0x0a).",
+      "source_semantics": {
+        "0x00": {
+          "key": "input",
+          "kind": "numbered",
+          "name": "PREAMP",
+          "label": "Inputs",
+          "display_index_base": 1,
+          "count": 8,
+          "note": "Index 0-3 = Guitar 1-4, 4-7 = Preamp 1-4 (the vendor UI calls the whole bank PREAMP CH1-8)."
+        },
+        "0x02": {
+          "key": "compplay",
+          "kind": "numbered",
+          "name": "COMP PLAY",
+          "label": "Computer Playback",
+          "display_index_base": 1,
+          "count": 24
+        },
+        "0x03": {
+          "key": "adat",
+          "kind": "numbered",
+          "name": "ADAT IN",
+          "label": "ADAT In",
+          "display_index_base": 1,
+          "count": 8
+        },
+        "0x04": {
+          "key": "spdif",
+          "kind": "stereo",
+          "name": "S/PDIF IN",
+          "label": "S/PDIF In",
+          "count": 2
+        },
+        "0x05": {
+          "key": "afx",
+          "kind": "numbered",
+          "name": "AFX OUT",
+          "label": "AFX Out",
+          "display_index_base": 1,
+          "count": 32
+        },
+        "0x0a": {
+          "key": "none",
+          "kind": "mute",
+          "name": "NONE",
+          "label": "None",
+          "index": 0,
+          "count": 1,
+          "note": "Shown as 'M' in the vendor UI."
+        }
+      },
+      "mute_source": [
+        10,
+        0
+      ],
+      "addressable_destinations": {
+        "0": "line_out",
+        "1": "hp1",
+        "2": "hp2",
+        "3": "monitor",
+        "4": "reamp",
+        "5": "comp_rec",
+        "6": "adat_out",
+        "7": "spdif_out",
+        "8": "afx_in",
+        "9": "mix_1_inputs",
+        "10": "mix_2_inputs",
+        "11": "mix_3_inputs",
+        "12": "mix_4_inputs"
+      },
+      "destination_labels": {
+        "0": "Line Out",
+        "1": "Headphone 1",
+        "2": "Headphone 2",
+        "3": "Monitor",
+        "4": "Reamp",
+        "5": "Computer Record",
+        "6": "ADAT Out",
+        "7": "S/PDIF Out",
+        "8": "AFX In",
+        "9": "Mix 1 Inputs",
+        "10": "Mix 2 Inputs",
+        "11": "Mix 3 Inputs",
+        "12": "Mix 4 Inputs"
+      },
+      "destination_channels": {
+        "0": 8,
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 24,
+        "6": 8,
+        "7": 2,
+        "8": 32,
+        "9": 20,
+        "10": 20,
+        "11": 20,
+        "12": 20
+      },
+      "destination_notes": {
+        "5": "Vendor UI shows 24 channels; the readback record holds 32 pairs.",
+        "8": "Writes not tested.",
+        "9-12": "Writes not tested."
+      },
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 10 (routing); Linux write -> 0x73/readback verify -> restore round trip PASS (Headphone 2 <- Preamp 1-2 and back, verified by readback)"
+    },
+    "state_report": {
+      "magic_offset": 0,
+      "magic": "0x73",
+      "sample_rate_byte_offset": 18,
+      "clock_source_byte_offset": 19,
+      "sample_rate_hz_offset": 20,
+      "sample_rate_hz_encoding": "u32 big-endian (00 00 bb 80 = 48000)",
+      "bus_block_offset": 28,
+      "bus_block_stride": 1,
+      "bus_block": "bit 7 = mute, bits 0-6 = level attenuation in dB (bus 0 Monitor, 1 HP1, 2 HP2)",
+      "gain_base_offset": 33,
+      "gain_encoding": "int8 dB, active mode's gain",
+      "status_base_offset": 41,
+      "status_bits": {
+        "0-1": "input mode (0 Mic, 1 Line, 2 Hi-Z)",
+        "4": "48V",
+        "6": "phase invert",
+        "7": "front-panel mute"
+      },
+      "talkback_offset": 49,
+      "talkback_bits": {
+        "0x04": "destination flag",
+        "0x08": "destination flag",
+        "0x10": "destination flag",
+        "0x40": "talkback active"
+      },
+      "talkback_level_offset": 50,
+      "mixer_view_offset": 123,
+      "status": "confirmed",
+      "notes": "Dim and mono flags were not found in the 0x73 report. Front-panel encoder changes appear here too.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 03-08; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "meter_report": {
+      "magic_offset": 0,
+      "magic": "0x83",
+      "status": "identified; layout not decoded"
+    },
+    "readback": {
+      "status": "confirmed",
+      "request_magic": "0x74",
+      "response_magic": "0x75",
+      "response_discriminator_offset": 1,
+      "response_discriminator": "0x00",
+      "magic_offset": 0,
+      "subcmd_offset": 4,
+      "subcmd": "0x10",
+      "category_offset": 8,
+      "index_offset": 12,
+      "data_offset": 16,
+      "request": "74 00 00 00 | 10 00 00 00 | <category> 00 00 00 | <index> 00 00 00",
+      "categories": {
+        "0x00": "firmware version (ASCII)",
+        "0x01": "device name + serial + hardware revision. CONTAINS THE DEVICE SERIAL: never commit a raw dump.",
+        "0x03": "routing: body[0] = destination id, then up to 32 (source_bank, source_index) pairs",
+        "0x04": "mixer surface, index = mixer 0-3: 3 bytes per strip [fader, pan|flags, send], master first",
+        "0x0a": "AuraVerb parameters for 4 mixers, 11 bytes + 0xff each",
+        "0x0b": "index 3 = link flags; indices 0 and 4 queried by the vendor app, not decoded",
+        "0x11": "queried at indices 0-1; not decoded",
+        "0x15": "queried at index 0; not decoded",
+        "0x16": "queried at index 0; not decoded",
+        "0x19": "32 records, empty with no AFX loaded"
+      },
+      "category_counts": {
+        "0x00": 1,
+        "0x01": 1,
+        "0x02": 0,
+        "0x03": 13,
+        "0x04": 4,
+        "0x05": 0,
+        "0x06": 0,
+        "0x07": 0,
+        "0x08": 0,
+        "0x09": 0,
+        "0x0a": 1,
+        "0x0b": 5,
+        "0x0c": 0,
+        "0x0d": 0,
+        "0x0e": 0,
+        "0x0f": 0,
+        "0x10": 0,
+        "0x11": 2,
+        "0x12": 0,
+        "0x13": 0,
+        "0x14": 0,
+        "0x15": 1,
+        "0x16": 1,
+        "0x17": 0,
+        "0x18": 0,
+        "0x19": 32,
+        "0x1a": 0,
+        "0x1b": 0,
+        "0x1c": 0,
+        "0x1d": 0,
+        "0x1e": 0,
+        "0x1f": 0
+      },
+      "category_counts_note": "Conservative upper bounds: highest index the vendor Control Panel queried at connect, plus one. Not proven firmware array sizes. Category 0x0b is further limited by layouts to the indices actually queried. Categories 0x00-0x1f that the vendor app never queried are declared 0 so the guard blocks them; categories above 0x1f are undeclared (the guard cannot bound them).",
+      "layouts": [
+        {
+          "category": "0x03",
+          "index": 0,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 1,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 2,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 3,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 4,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 5,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 6,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 7,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 8,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 9,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 10,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 11,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x03",
+          "index": 12,
+          "kind": "routing_state",
+          "record_count": 32,
+          "record_stride": 2,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x04",
+          "index": 0,
+          "kind": "mixer_state",
+          "record_stride": 3,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x04",
+          "index": 1,
+          "kind": "mixer_state",
+          "record_stride": 3,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x04",
+          "index": 2,
+          "kind": "mixer_state",
+          "record_stride": 3,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x04",
+          "index": 3,
+          "kind": "mixer_state",
+          "record_stride": 3,
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x0b",
+          "index": 0,
+          "kind": "undecoded",
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x0b",
+          "index": 3,
+          "kind": "link_state",
+          "status": "capture-confirmed"
+        },
+        {
+          "category": "0x0b",
+          "index": 4,
+          "kind": "undecoded",
+          "status": "capture-confirmed"
+        }
+      ],
+      "hazard": "Out-of-range readback indices can BusFault the MCU (power cycle needed). Use only the indices listed in category_counts/layouts, which the vendor app itself queried. Never sweep.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 03 connect walk; routing and mixer readback used from Linux."
+    }
+  },
+  "channels": {
+    "count": 8,
+    "addressing": "0-indexed channel @17: 0-3 = Guitar 1-4 (CH1-4), 4-7 = Preamp 1-4 (CH5-8)",
+    "names": [
+      "Guitar 1",
+      "Guitar 2",
+      "Guitar 3",
+      "Guitar 4",
+      "Preamp 1",
+      "Preamp 2",
+      "Preamp 3",
+      "Preamp 4"
+    ],
+    "modes": {
+      "0": "mic",
+      "1": "line",
+      "2": "hiz"
+    },
+    "allowed_modes": {
+      "0-3": [
+        1,
+        2
+      ],
+      "4-7": [
+        0,
+        1
+      ]
+    },
+    "hiz_channels": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "phantom_channels": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "status": "confirmed",
+    "link_pairs": {
+      "count": 4,
+      "formula": "pair_index = channel // 2",
+      "confirmed_pair_indices": [
+        0
+      ]
+    }
+  },
+  "buses": {
+    "count": 3,
+    "known": {
+      "0": {
+        "name": "Monitor",
+        "label": "Monitor",
+        "verified": true
+      },
+      "1": {
+        "name": "HP1",
+        "label": "Headphone 1",
+        "verified": true
+      },
+      "2": {
+        "name": "HP2",
+        "label": "Headphone 2",
+        "verified": true
+      }
+    },
+    "readback": "state_report bus_block",
+    "status": "confirmed",
+    "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08; Linux write -> 0x73/readback verify -> restore round trip PASS"
+  },
+  "mixer": {
+    "mixes": 4,
+    "names": [
+      "Mix 1",
+      "Mix 2",
+      "Mix 3",
+      "Mix 4"
+    ],
+    "channels_per_mix": 20,
+    "has_master": true,
+    "layouts": {
+      "0": "20 strips + master, reverb sends",
+      "1": "16 + 4 strips + master",
+      "2": "16 + 4 strips + master",
+      "3": "20 strips + master"
+    },
+    "surface_selection": {
+      "status": "confirmed",
+      "param": "0x49",
+      "target": 1,
+      "value": "mixer index 0-3",
+      "state_byte_offset": 123
+    },
+    "fader": {
+      "param": "mix_command",
+      "direction": "attenuation",
+      "unity": 0,
+      "encoding": "dB attenuation"
+    },
+    "pan": {
+      "param": "mix_command",
+      "center": 32,
+      "range_ui": [
+        -30,
+        30
+      ]
+    },
+    "mute_bit": "0x40",
+    "solo_bit": "0x80",
+    "readback": "category 0x04, index = mixer",
+    "status": "confirmed"
+  },
+  "params": {
+    "input_mode": {
+      "id": "0x4f",
+      "status": "confirmed",
+      "type": "enum",
+      "frame": "command",
+      "values": {
+        "0": "Mic",
+        "1": "Line",
+        "2": "Hi-Z"
+      },
+      "readback": "state_report status bits 0-1",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 03, 06, 07; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "gain": {
+      "id": "0x50",
+      "status": "confirmed",
+      "type": "int8 dB",
+      "frame": "command",
+      "readback": "state_report gain_base_offset",
+      "range_by_mode": {
+        "mic": [
+          0,
+          75
+        ],
+        "line_preamp": [
+          -6,
+          20
+        ],
+        "hiz": [
+          0,
+          40
+        ]
+      },
+      "range_note": "Ranges from the front panel / user manual; rails not swept from Linux. Guitar Line range unconfirmed.",
+      "state_model": "Gain is stored per input per mode; the state report shows the active mode's gain.",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 04, 05; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "phantom": {
+      "id": "0x51",
+      "status": "confirmed",
+      "type": "bool",
+      "frame": "command",
+      "readback": "state_report status bit 4",
+      "constraint": "Preamp 1-4 (channels 4-7) in Mic mode only. The vendor UI needs Cmd+click; the device itself has no interlock, so tools must enforce Mic mode and confirm.",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): captures 04, 06, 07; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "phase_invert": {
+      "id": "0x52",
+      "status": "confirmed",
+      "type": "bool",
+      "frame": "command",
+      "readback": "state_report status bit 6",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 04; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "bus_level": {
+      "id": "0x47",
+      "status": "confirmed",
+      "type": "int",
+      "frame": "command",
+      "direction": "attenuation",
+      "unity": 0,
+      "applies_to": "buses 0-2",
+      "encoding": "dB attenuation (0 = 0 dB)",
+      "readback": "state_report bus_block bits 0-6",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "bus_mute": {
+      "id": "0x48",
+      "status": "confirmed",
+      "type": "bool",
+      "frame": "command",
+      "applies_to": "buses 0-2",
+      "readback": "state_report bus_block bit 7",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    },
+    "bus_dim": {
+      "id": "0x68",
+      "status": "capture-confirmed",
+      "type": "bool",
+      "frame": "command",
+      "applies_to": "buses 0-2",
+      "notes": "Zen Go uses 0x66. No readback location found.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "bus_mono": {
+      "id": "0x69",
+      "status": "capture-confirmed",
+      "type": "bool",
+      "frame": "command",
+      "applies_to": "buses 0-2",
+      "notes": "No readback location found.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "channel_link": {
+      "id": "0xa2",
+      "status": "capture-confirmed",
+      "type": "bool",
+      "frame": "link_command (space 0)",
+      "readback": "readback 0x0b index 3",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "mix_channel_link": {
+      "id": "0xa2",
+      "status": "capture-confirmed",
+      "type": "bool",
+      "frame": "link_command (space 3)",
+      "readback": "readback 0x0b index 3",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 09"
+    },
+    "mixer_view": {
+      "id": "0x49",
+      "status": "confirmed",
+      "type": "enum",
+      "frame": "command (target 1)",
+      "readback": "state_report offset 123",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 09"
+    },
+    "talkback_destination": {
+      "id": "0x5d",
+      "status": "capture-confirmed",
+      "type": "enum",
+      "frame": "command",
+      "notes": "Observed UI MON -> target 2, HP1 -> 0, HP2 -> 1; needs re-check.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "talkback_active": {
+      "id": "0x1f",
+      "status": "capture-confirmed",
+      "type": "bool",
+      "frame": "global_command",
+      "notes": "Momentary: 1 on press, 0 on release.",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "talkback_level": {
+      "id": "0x20",
+      "status": "capture-confirmed",
+      "type": "int",
+      "frame": "global_command",
+      "readback": "state_report offset 50",
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 08"
+    },
+    "sample_rate": {
+      "id": "0x03",
+      "status": "confirmed",
+      "type": "enum",
+      "frame": "global_command",
+      "range": [
+        0,
+        6
+      ],
+      "values": {
+        "0": 32000,
+        "1": 44100,
+        "2": 48000,
+        "3": 88200,
+        "4": 96000,
+        "5": 176400,
+        "6": 192000
+      },
+      "values_note": "44.1 and 48 kHz verified; others follow the Orion/Zen Go mapping.",
+      "constraint": "Only effective with clock source Internal. On USB clock the host's UAC2 rate request sets the rate.",
+      "readback": "state_report offset 18 (index), 20-23 (Hz)",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 05; Linux write -> 0x73/readback verify -> restore round trip PASS (48 kHz)"
+    },
+    "clock_source": {
+      "id": "0x04",
+      "status": "confirmed",
+      "type": "enum",
+      "frame": "global_command",
+      "values": {
+        "0": "Internal",
+        "1": "USB"
+      },
+      "candidate_values": {
+        "2": "ADAT",
+        "3": "ADAT 2x",
+        "4": "ADAT 4x",
+        "5": "S/PDIF"
+      },
+      "values_note": "0 and 1 verified; 2-5 inferred from front-panel menu order, unverified.",
+      "readback": "state_report offset 19",
+      "linux_verified": true,
+      "evidence": "macOS host USB capture of the vendor Control Panel (Control Panel 2.0.40, firmware 1.86): capture 05; Linux write -> 0x73/readback verify -> restore round trip PASS"
+    }
+  },
+  "constraints": {
+    "allowed_opcodes": [
+      "0x12",
+      "0x13",
+      "0x14",
+      "0x17",
+      "0x53"
+    ],
+    "allowed_opcodes_note": "0x53 routing writes verified only for output destinations 0-7; AFX In (8) and mixer inputs (9-12) are untested.",
+    "forbidden_opcodes": [
+      "AFX/effect load and DSP opcodes",
+      "session save/load",
+      "firmware/admin"
+    ],
+    "channel_bounds": {
+      "min": 0,
+      "max": 7
+    },
+    "bus_ids": [
+      0,
+      1,
+      2
+    ],
+    "input_mode_allowed_values": [
+      0,
+      1,
+      2
+    ],
+    "gain_bounds": {
+      "mic": [
+        0,
+        75
+      ],
+      "line": [
+        -6,
+        20
+      ],
+      "hiz": [
+        0,
+        40
+      ]
+    },
+    "min_write_interval_ms": 50
+  },
+  "linux_audio": {
+    "driver": "snd-usb-audio (class-compliant UAC2), no quirk needed for normal DAW use",
+    "tested": "REAPER 7.86, ALSA backend, hw device, 24 in / 24 out, 48 kHz, 24-bit, block 1024, 3 periods: recording and playback work; takes back to back and closing/reopening REAPER work.",
+    "known_issue": "A capture-only stream (no playback stream open) fails with EIO after the first stream since connect; it works while a playback stream is running. Apps that open capture alone (e.g. Audacity) are unreliable for recording. snd-usb-audio quirk force_iface_reset did not help (kernel 7.0).",
+    "rate_note": "On USB clock, if the device sits at a different rate than requested when the first stream opens, xhci reports buffer overruns and the stream fails; reconnecting at the target rate recovers."
+  },
+  "open_questions": [
+    "talkback destination mapping",
+    "dim/mono state location",
+    "guitar Line gain range; mic and Hi-Z rails",
+    "front-panel mute (0x73 bit 7): no Control Panel control found",
+    "readback categories 0x11, 0x15, 0x16 meanings",
+    "mixer link readback layout for 4 mixers (0x0b index 3)",
+    "meter report (0x83) layout",
+    "clock source values 2-5",
+    "AFX/effects, emulated mic, session handling: not investigated"
+  ]
+}
